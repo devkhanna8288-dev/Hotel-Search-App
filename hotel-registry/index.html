@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Guest Registry — Hotel Search</title>
+<meta name="description" content="Search and browse 500 hotels across 12 Indian cities.">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bitter:ital,wght@0,500;0,600;0,700;1,500&family=Work+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <!-- ============ LEDGER COVER / HEADER ============ -->
+  <header class="ledger-cover">
+    <div class="cover-inner">
+      <div class="cover-top">
+        <span class="stamp-eyebrow">EST. REGISTRY &middot; 500 PROPERTIES &middot; 12 CITIES</span>
+        <button class="wishlist-toggle" id="wishlistToggle" type="button" aria-pressed="false">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-6.7-4.35-9.3-8.2C.8 9.6 1.6 5.8 4.9 4.4c2-.86 4.2-.2 5.6 1.5l1.5 1.8 1.5-1.8c1.4-1.7 3.6-2.36 5.6-1.5 3.3 1.4 4.1 5.2 2.2 8.4C18.7 16.65 12 21 12 21z"/></svg>
+          <span>Saved <span id="wishlistCount">0</span></span>
+        </button>
+      </div>
+      <h1 class="cover-title">The Guest&nbsp;Registry</h1>
+      <p class="cover-sub">A ledger of stays across India — look up a city, a price, a rating, and turn the card.</p>
+
+      <form class="lookup-row" id="searchForm" role="search">
+        <label for="searchInput" class="visually-hidden">Search hotels by name or city</label>
+        <input type="search" id="searchInput" placeholder="Look up a property or city&hellip;" autocomplete="off">
+        <button type="submit">Search</button>
+      </form>
+    </div>
+  </header>
+
+  <!-- ============ INDEX TABS / FILTERS ============ -->
+  <nav class="index-tabs" aria-label="Filter and sort results">
+    <div class="tabs-inner">
+
+      <div class="tab-field">
+        <label for="cityFilter">City</label>
+        <select id="cityFilter">
+          <option value="">All cities</option>
+        </select>
+      </div>
+
+      <div class="tab-field">
+        <label for="ratingFilter">Min. rating</label>
+        <select id="ratingFilter">
+          <option value="0">Any rating</option>
+          <option value="3">3.0 &amp; up</option>
+          <option value="3.5">3.5 &amp; up</option>
+          <option value="4">4.0 &amp; up</option>
+          <option value="4.5">4.5 &amp; up</option>
+        </select>
+      </div>
+
+      <div class="tab-field price-field">
+        <label for="priceRange">Max. price <span id="priceRangeValue">&#8377;10,000</span></label>
+        <input type="range" id="priceRange" min="1000" max="10000" step="250" value="10000">
+      </div>
+
+      <div class="tab-field">
+        <label for="sortSelect">Sort by</label>
+        <select id="sortSelect">
+          <option value="name-asc">Name (A&ndash;Z)</option>
+          <option value="price-asc">Price: low to high</option>
+          <option value="price-desc">Price: high to low</option>
+          <option value="rating-desc">Rating: high to low</option>
+        </select>
+      </div>
+
+      <button type="button" id="clearFilters" class="clear-btn">Clear all</button>
+      <label class="tab-field saved-only-field">
+        <input type="checkbox" id="savedOnlyToggle">
+        <span>Saved only</span>
+      </label>
+    </div>
+  </nav>
+
+  <!-- ============ MAIN ============ -->
+  <main class="registry-main">
+    <div class="results-strip">
+      <p id="resultsCount" class="results-count">Loading the registry&hellip;</p>
+    </div>
+
+    <div id="cardGrid" class="card-grid" aria-live="polite"></div>
+
+    <div id="emptyState" class="empty-state" hidden>
+      <p class="empty-title">No entries match this lookup.</p>
+      <p class="empty-sub">Try clearing a filter or searching a different city.</p>
+    </div>
+
+    <div id="errorState" class="error-state" hidden>
+      <p class="empty-title">The registry couldn&rsquo;t be reached.</p>
+      <p class="empty-sub" id="errorDetail">Check your connection and try again.</p>
+      <button type="button" id="retryBtn" class="clear-btn">Try again</button>
+    </div>
+
+    <nav class="pagination" id="pagination" aria-label="Pagination" hidden></nav>
+  </main>
+
+  <footer class="registry-footer">
+    <p>Data served from the Demo Hotels API &middot; built as a front-end registry exercise.</p>
+  </footer>
+
+  <!-- ============ DETAIL MODAL (open ledger spread) ============ -->
+  <div class="modal-backdrop" id="modalBackdrop" hidden>
+    <div class="modal-spread" role="dialog" aria-modal="true" aria-labelledby="modalHotelName">
+      <button class="modal-close" id="modalClose" aria-label="Close">&times;</button>
+
+      <div class="modal-page modal-page--photo">
+        <div class="modal-photo-frame">
+          <img id="modalPhoto" src="" alt="">
+          <button class="photo-nav photo-prev" id="photoPrev" aria-label="Previous photo">&#8249;</button>
+          <button class="photo-nav photo-next" id="photoNext" aria-label="Next photo">&#8250;</button>
+        </div>
+        <div class="photo-dots" id="photoDots"></div>
+      </div>
+
+      <div class="modal-page modal-page--info">
+        <span class="modal-tab" id="modalCity">City</span>
+        <h2 id="modalHotelName">Hotel name</h2>
+        <div class="modal-stamp-row">
+          <span class="ink-stamp" id="modalRating">4.5</span>
+          <span class="modal-price" id="modalPrice">&#8377;0 <small>/ night</small></span>
+        </div>
+        <p class="modal-pnr" id="modalPnr">ENTRY NO. 0000</p>
+        <p class="modal-desc" id="modalDesc"></p>
+        <button class="save-btn" id="modalSaveBtn" type="button">Save to my registry</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/utils.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
